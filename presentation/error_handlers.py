@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from domain.auth import NoAutenticado, SinPermiso
+from domain.auth import ContratoAuthError, NoAutenticado, SinPermiso
 from domain.exceptions import (
     ConflictoError,
     DomainError,
@@ -19,6 +19,7 @@ from domain.exceptions import (
 
 # Qué código HTTP corresponde a cada error del dominio.
 _ESTADOS = {
+    ContratoAuthError: 400,
     NoAutenticado: 401,
     SinPermiso: 403,
     RecursoNoEncontradoError: status.HTTP_404_NOT_FOUND,

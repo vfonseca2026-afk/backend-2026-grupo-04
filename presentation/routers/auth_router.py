@@ -1,10 +1,17 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, Response
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Response
 
+from application.services.recuperacion_service import RecuperacionService
 from domain.auth import NoAutenticado
+from infrastructure.repositories.auth_repository import AuthRepository
+from infrastructure.security.correo import enviar_recuperacion
+from presentation.dependencies import SessionDep
 
-from presentation.schemas.dtos.auth_dto import AccessDTO, IdentidadDTO, LoginDTO, RegistroDTO
+from presentation.schemas.dtos.auth_dto import (
+    AccessDTO, IdentidadDTO, LoginDTO, RegistroDTO, RecuperacionAceptadaDTO,
+    RestablecerDTO, SolicitarRecuperacionDTO,
+)
 from presentation.security.acceso import AuthDep, IdentidadDep
 
 from presentation.security.sesion_http import COOKIE, exigir_origen, poner_cookie, quitar_cookie
@@ -49,3 +56,24 @@ def logout(auth: AuthDep, token: RefreshCookie = None):
 @router.get("/me", response_model=IdentidadDTO, responses={401: {"description": "Bearer inválido o ausente."}})
 def me(identidad: IdentidadDep):
     return identidad
+
+
+
+def servicio_recuperacion(session: SessionDep) -> RecuperacionService:
+    return RecuperacionService(AuthRepository(session))
+
+
+RecuperacionDep = Annotated[RecuperacionService, Depends(servicio_recuperacion)]
+
+
+@router.post("/recuperacion", status_code=202, response_model=RecuperacionAceptadaDTO)
+def solicitar_recuperacion(datos: SolicitarRecuperacionDTO, servicio: RecuperacionDep, tareas: BackgroundTasks):
+    entrega = servicio.solicitar(datos.email)
+    if entrega is not None:
+        tareas.add_task(enviar_recuperacion, *entrega)
+    return RecuperacionAceptadaDTO()
+
+
+@router.post("/restablecer", status_code=204, responses={400: {"description": "La contraseña nueva coincide con la actual."}, 401: {"description": "Permiso inválido, vencido o consumido."}})
+def restablecer(datos: RestablecerDTO, servicio: RecuperacionDep):
+    servicio.restablecer(datos.token.get_secret_value(), datos.password.get_secret_value())

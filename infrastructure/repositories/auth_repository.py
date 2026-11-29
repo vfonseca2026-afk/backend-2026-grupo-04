@@ -57,5 +57,10 @@ class AuthRepository:
             update(RefreshModel).where(RefreshModel.familia == familia).values(revocado=True)
         )
 
+    def revocar_refresh_usuario(self, usuario_id):
+        self.session.execute(
+            update(RefreshModel).where(RefreshModel.usuario_id == usuario_id).values(revocado=True)
+        )
+
     def guardar(self) -> None:
         self.session.commit()

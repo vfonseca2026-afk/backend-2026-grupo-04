@@ -17,4 +17,6 @@ class CuentaModel(Base):
     rol: Mapped[str] = mapped_column(String(20), default="miembro")
     version: Mapped[int] = mapped_column(default=0)
     fallos: Mapped[int] = mapped_column(default=0)
+    recuperacion_jti: Mapped[str | None] = mapped_column(String(32))
+    recuperacion_solicitada: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     bloqueada_hasta: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

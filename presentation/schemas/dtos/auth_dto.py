@@ -23,6 +23,19 @@ class RegistroDTO(EntradaAuth):
     password: Password
 
 
+class SolicitarRecuperacionDTO(EntradaAuth):
+    email: EmailStr
+
+
+class RestablecerDTO(EntradaAuth):
+    token: Annotated[SecretStr, Field(min_length=1, max_length=2048)]
+    password: Password
+
+
+class RecuperacionAceptadaDTO(BaseModel):
+    mensaje: str = "Si la cuenta existe y está activa, recibirá un correo."
+
+
 class IdentidadDTO(BaseModel):
     usuario_id: int
     rol: str
