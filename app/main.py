@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from presentation.error_handlers import registrar_manejadores_de_errores
+from presentation.routers.auth_router import router as auth_router
 from presentation.routers.genero_router import router as genero_router
 from presentation.routers.pelicula_router import router as pelicula_router
 from presentation.routers.usuario_router import router as usuario_router
@@ -29,6 +30,7 @@ app = FastAPI(
 
 registrar_manejadores_de_errores(app)
 
+app.include_router(auth_router)
 app.include_router(genero_router)
 app.include_router(usuario_router)
 app.include_router(pelicula_router)

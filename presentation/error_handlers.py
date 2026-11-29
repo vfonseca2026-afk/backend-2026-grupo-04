@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from domain.auth import NoAutenticado, SinPermiso
 from domain.exceptions import (
     ConflictoError,
     DomainError,
@@ -18,6 +19,8 @@ from domain.exceptions import (
 
 # Qué código HTTP corresponde a cada error del dominio.
 _ESTADOS = {
+    NoAutenticado: 401,
+    SinPermiso: 403,
     RecursoNoEncontradoError: status.HTTP_404_NOT_FOUND,
     ConflictoError: status.HTTP_409_CONFLICT,
     ReglaNegocioError: status.HTTP_400_BAD_REQUEST,
@@ -46,7 +49,10 @@ def registrar_manejadores_de_errores(app: FastAPI) -> None:
     @app.exception_handler(DomainError)
     async def manejar_error_de_dominio(_: Request, error: DomainError):
         estado = _ESTADOS.get(type(error), status.HTTP_400_BAD_REQUEST)
-        return _error(estado, error.codigo, error.mensaje, error.detalles)
+        respuesta = _error(estado, error.codigo, error.mensaje, error.detalles)
+        if estado == 401:
+            respuesta.headers['WWW-Authenticate'] = 'Bearer'
+        return respuesta
 
     @app.exception_handler(RequestValidationError)
     async def manejar_validacion(_: Request, error: RequestValidationError):
