@@ -554,3 +554,9 @@ Estos conteos corresponden a esa revisión y aumentarán con los siguientes avan
 - [Evidencias vigentes](tests_manual/evidencias.md): resultados y alcance de las comprobaciones.
 
 Antes de agregar archivos, revisar `git status --short`; `.env`, `.venv` y credenciales reales no se publican. Si un archivo ya estaba versionado, agregarlo a .gitignore no lo retira del historial.
+
+### Catálogo y reseñas desde el navegador
+
+Abre `/cuenta` en el dominio donde se ejecuta FastAPI. Al iniciar sesión, CineDB abre `/catalogo`. Busca una película por título, abre su ficha y consulta las reseñas de la comunidad. Una cuenta activa puede publicar una reseña por película estrenada, editarla y eliminarla con confirmación.
+
+En Kubero, la app `backend` sirve tanto la API como los archivos de la interfaz. Ambos usan el mismo origen HTTPS. La cookie de renovación sigue limitada a `/auth` y el navegador conserva el token de acceso en memoria. El workflow publica los cambios de la interfaz con la misma imagen y revisión del backend. Para comprobar el despliegue, abre `/health/ready`, verifica la revisión y entra por `/cuenta`.
