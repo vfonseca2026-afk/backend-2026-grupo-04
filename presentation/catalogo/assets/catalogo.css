@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; background: #111215; color: #f5f3ea; }
+body { margin: 0; }
+header { display: flex; align-items: center; gap: 1.25rem; padding: 1rem max(5vw, calc((100vw - 1180px)/2)); border-bottom: 1px solid #38383c; background: #18191d; }
+.logo { font: 900 1.65rem/1 "Arial Narrow", sans-serif; letter-spacing: -.09em; background: #f4c746; border-radius: .25rem; padding: .28em .42em; color: #151515; text-decoration: none; }
+header button { margin-left: auto; }
+main { max-width: 1180px; margin: auto; padding: 1rem max(1rem, 2vw) 4rem; }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; background: #26282e; color: inherit; border: 1px solid #56565b; padding: .5rem .85rem; border-radius: .4rem; }
+button:hover { border-color: #f4c746; }
+:focus-visible { outline: 3px solid #f4c746; outline-offset: 3px; }
+[hidden] { display: none !important; }
+#aviso:empty { display: none; }
+@media(max-width: 560px) { header span { display: none; } }
