@@ -164,7 +164,7 @@ class BaseInicialTests(unittest.TestCase):
             (path, method)
             for path, contenido in schema["paths"].items()
             for method in contenido
-            if method in metodos_http and not path.startswith('/auth/')
+            if method in metodos_http and not path.startswith(('/auth/', '/health/'))
         }
 
         esperadas = set()

@@ -167,3 +167,12 @@ def test_crud_de_perfiles_esta_restringido(cliente, usuario_prueba):
     assert cambio.status_code == 200 and cambio.json()["activo"] is False
     assert cliente.delete(f"/usuarios/{perfil['id']}", headers=cab).status_code == 204
     assert cliente.get(f"/usuarios/{perfil['id']}", headers=cab).status_code == 404
+
+
+
+def test_salud_de_db_migrada(cliente):
+    live = cliente.get("/health/live")
+    ready = cliente.get("/health/ready")
+    assert live.status_code == ready.status_code == 200
+    assert live.json() == ready.json()
+    assert isinstance(live.json()["revision"], str)
