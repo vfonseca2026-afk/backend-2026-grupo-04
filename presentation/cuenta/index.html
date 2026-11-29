@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Tu cuenta · CineDB</title>
+  <link rel="stylesheet" href="/cuenta/recursos/estilo.css">
+  <script src="/cuenta/recursos/acceso.js" defer></script>
+</head>
+<body>
+  <main class="pagina">
+    <aside class="marca" aria-label="CineDB">
+      <span class="identidad"><span class="marca-icono" aria-hidden="true">▸</span> CineDB</span>
+      <p class="lema">Reseñas <em>de películas.</em></p>
+      <p class="bajada">Tu cuenta para publicar y gestionar reseñas de películas.</p>
+    </aside>
+
+    <section class="cuenta" aria-label="Acceso a tu cuenta">
+      <div class="panel">
+        <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+
+        <section id="login" data-vista aria-labelledby="titulo-login">
+          <h1 id="titulo-login" tabindex="-1">Iniciar sesión</h1>
+          <p class="intro">Ingresa con tu cuenta de CineDB.</p>
+          <form id="form-login" method="post">
+            <label for="login-email">Correo electrónico</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" required>
+            <label for="login-pass">Contraseña</label>
+            <input id="login-pass" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+            <button class="principal" type="submit">Entrar</button>
+          </form>
+          <div class="enlaces">
+            <button class="enlace" type="button" data-ir="solicitar">Olvidé mi contraseña</button>
+            <button class="enlace" type="button" data-ir="registro">Crear cuenta</button>
+          </div>
+        </section>
+
+        <section id="registro" data-vista aria-labelledby="titulo-registro" hidden>
+          <h1 id="titulo-registro" tabindex="-1">Crear cuenta</h1>
+          <form id="form-registro" method="post">
+            <label for="registro-nombre">Nombre de usuario</label>
+            <input id="registro-nombre" name="nombre_usuario" autocomplete="nickname" maxlength="50" required>
+            <label for="registro-email">Correo electrónico</label>
+            <input id="registro-email" name="email" type="email" autocomplete="username" required>
+            <label for="registro-pass">Contraseña</label>
+            <input id="registro-pass" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="registro-pista" required>
+            <small id="registro-pista">Usa al menos 12 caracteres.</small>
+            <button class="principal" type="submit">Registrarme</button>
+          </form>
+          <button class="enlace volver" type="button" data-ir="login">Volver al inicio de sesión</button>
+        </section>
+
+        <section id="solicitar" data-vista aria-labelledby="titulo-solicitar" hidden>
+          <h1 id="titulo-solicitar" tabindex="-1">Recuperar contraseña</h1>
+          <p class="intro">Solicita un código con el correo asociado a tu cuenta.</p>
+          <form id="form-solicitar" method="post">
+            <label for="recuperar-email">Correo electrónico</label>
+            <input id="recuperar-email" name="email" type="email" autocomplete="username" required>
+            <button class="principal" type="submit">Solicitar código</button>
+          </form>
+          <div class="enlaces">
+            <button class="enlace" type="button" data-ir="reset">Ya tengo un código</button>
+            <button class="enlace" type="button" data-ir="login">Volver al inicio de sesión</button>
+          </div>
+        </section>
+
+        <section id="reset" data-vista aria-labelledby="titulo-reset" hidden>
+          <h1 id="titulo-reset" tabindex="-1">Nueva contraseña</h1>
+          <form id="form-reset" method="post">
+            <label for="reset-token">Código del correo</label>
+            <input id="reset-token" name="token" type="password" autocomplete="off" maxlength="2048" spellcheck="false" required>
+            <label for="reset-pass">Contraseña nueva</label>
+            <input id="reset-pass" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="reset-pista" required>
+            <small id="reset-pista">Usa al menos 12 caracteres.</small>
+            <label for="reset-confirmar">Repite la contraseña nueva</label>
+            <input id="reset-confirmar" name="confirmacion" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+            <button class="principal" type="submit">Cambiar contraseña</button>
+          </form>
+          <div class="enlaces">
+            <button class="enlace" type="button" data-ir="solicitar">Pedir otro código</button>
+            <button class="enlace" type="button" data-ir="login">Volver al inicio de sesión</button>
+          </div>
+        </section>
+
+        <section id="sesion" data-vista aria-labelledby="titulo-sesion" hidden>
+          <h1 id="titulo-sesion" tabindex="-1">Sesión iniciada</h1>
+          <p class="intro" id="sesion-email"></p>
+          <dl class="datos-sesion">
+            <div><dt>Rol</dt><dd id="sesion-rol"></dd></div>
+            <div><dt>ID de usuario</dt><dd id="sesion-id"></dd></div>
+          </dl>
+          <form id="form-salir" method="post">
+            <button class="principal" type="submit">Cerrar sesión</button>
+          </form>
+          <button class="enlace volver" type="button" data-ir="solicitar">Probar recuperación de contraseña</button>
+        </section>
+
+        <noscript><p>Activa JavaScript para usar los formularios de CineDB.</p></noscript>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

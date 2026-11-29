@@ -30,3 +30,14 @@ El access dura 15 minutos y viaja como Bearer. Se verifican algoritmo, firma, em
 La recuperación entrega un JWT de propósito `reset` válido por 15 minutos y limita solicitudes a una por minuto por cuenta. El sujeto validado determina la cuenta. Restablecer consume el identificador único, cambia el hash Argon2id, incrementa la versión y revoca los refresh en la misma transacción.
 
 El router y los DTO viven en `presentation/`. Los servicios `auth_service.py` y `recuperacion_service.py` coordinan los casos. `domain/auth.py` resuelve permisos. `infrastructure/security/` encapsula Argon2id, JWT y SMTP. El repositorio persiste las cuentas y sesiones. El transporte por cookie se maneja en `presentation/security/sesion_http.py`.
+
+
+## Prueba visual desde el navegador
+
+Abre la ruta /cuenta en el mismo origen que la API. La pantalla usa las rutas de
+registro, login, consulta de identidad, logout y recuperación descritas arriba.
+Para probar el cambio, crea una cuenta de demostración, solicita el código desde
+«Olvidé mi contraseña» y búscalo en el Mailpit del entorno. Pégalo en el
+formulario de nueva contraseña. Prueba el ingreso con la clave anterior y luego
+con la nueva. También puedes abrir de nuevo «Ya tengo un código» para comprobar
+que el código consumido se rechaza.
