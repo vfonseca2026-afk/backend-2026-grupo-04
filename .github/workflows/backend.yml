@@ -50,9 +50,9 @@ jobs:
       - name: Instalar dependencias bloqueadas
         run: uv sync --locked
       - name: Linter
-        run: uv run --locked ruff check app application domain infrastructure migrations presentation tests
+        run: uv run --locked ruff check app application domain infrastructure migrations presentation scripts tests
       - name: Verificar formato
-        run: uv run --locked ruff format --check app application domain infrastructure migrations presentation tests
+        run: uv run --locked ruff format --check app application domain infrastructure migrations presentation scripts tests
       - name: Preparar datos de prueba
         run: |
           echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
@@ -95,3 +95,20 @@ jobs:
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGEN" | tee imagen-publicada.txt
           cat imagen-publicada.txt >> "$GITHUB_STEP_SUMMARY"
+
+  promover:
+    needs: [calidad, imagen]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    concurrency:
+      group: kubero-cinedb-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Promover el SHA aprobado y verificar salud
+        env:
+          KUBERO_TOKEN: ${{ secrets.KUBERO_TOKEN }}
+        run: python3 scripts/promover_kubero.py "$GITHUB_SHA"
