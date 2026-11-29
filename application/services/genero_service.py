@@ -23,9 +23,7 @@ class GeneroService:
         genero = self.repository.obtener_por_id(genero_id)
 
         if genero is None:
-            raise RecursoNoEncontradoError(
-                "No existe un género con el ID solicitado."
-            )
+            raise RecursoNoEncontradoError("No existe un género con el ID solicitado.")
 
         return genero
 

@@ -14,6 +14,7 @@ from presentation.schemas.dtos.genero_dto import (
     GeneroResponseDTO,
     GeneroUpdateDTO,
 )
+from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
 
 router = APIRouter(prefix="/generos", tags=["Géneros"])
 
@@ -48,6 +49,7 @@ def respuesta_genero(descripcion: str) -> dict:
 
 @router.post(
     "",
+    dependencies=[Depends(exigir_admin)],
     response_model=GeneroResponseDTO,
     status_code=status.HTTP_201_CREATED,
     summary="Crear un género",
@@ -56,6 +58,7 @@ def respuesta_genero(descripcion: str) -> dict:
         "(sin distinguir mayúsculas)."
     ),
     responses={
+        **ERRORES_ACCESO,
         201: respuesta_genero("Género creado correctamente."),
         **RESP_409,
         **RESP_422,
@@ -97,19 +100,14 @@ def listar_generos(
     ] = False,
 ):
     generos = service.listar(solo_activos=solo_activos)
-    return [
-        GeneroResponseDTO.model_validate(genero)
-        for genero in generos
-    ]
+    return [GeneroResponseDTO.model_validate(genero) for genero in generos]
 
 
 @router.get(
     "/{genero_id}",
     response_model=GeneroResponseDTO,
     summary="Obtener un género por ID",
-    description=(
-        "Consulta un género existente mediante su identificador positivo."
-    ),
+    description=("Consulta un género existente mediante su identificador positivo."),
     responses={
         200: respuesta_genero("Género encontrado."),
         **RESP_404,
@@ -117,13 +115,12 @@ def listar_generos(
     },
 )
 def obtener_genero(genero_id: GeneroId, service: ServiceDep):
-    return GeneroResponseDTO.model_validate(
-        service.obtener(genero_id)
-    )
+    return GeneroResponseDTO.model_validate(service.obtener(genero_id))
 
 
 @router.put(
     "/{genero_id}",
+    dependencies=[Depends(exigir_admin)],
     response_model=GeneroResponseDTO,
     summary="Actualizar un género",
     description=(
@@ -131,6 +128,7 @@ def obtener_genero(genero_id: GeneroId, service: ServiceDep):
         "El nombre debe continuar siendo único, sin distinguir mayúsculas."
     ),
     responses={
+        **ERRORES_ACCESO,
         200: respuesta_genero("Género actualizado correctamente."),
         **RESP_404,
         **RESP_409,
@@ -153,6 +151,7 @@ def actualizar_genero(
 
 @router.delete(
     "/{genero_id}",
+    dependencies=[Depends(exigir_admin)],
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Eliminar un género",
     description=(
@@ -160,10 +159,9 @@ def actualizar_genero(
         "No se puede eliminar un género que tiene películas asociadas."
     ),
     responses={
+        **ERRORES_ACCESO,
         204: {
-            "description": (
-                "Género eliminado correctamente. Sin cuerpo de respuesta."
-            )
+            "description": ("Género eliminado correctamente. Sin cuerpo de respuesta.")
         },
         **RESP_404,
         **RESP_409,

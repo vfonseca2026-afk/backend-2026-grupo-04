@@ -12,6 +12,7 @@ from presentation.schemas.dtos.pelicula_dto import (
     PeliculaUpdateDTO,
 )
 from presentation.schemas.dtos.pelicula_query_dto import PeliculaQueryDTO
+from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
 
 router = APIRouter(prefix="/peliculas", tags=["Películas"])
 
@@ -89,6 +90,7 @@ def respuesta_pelicula(descripcion: str) -> dict:
 
 @router.post(
     "",
+    dependencies=[Depends(exigir_admin)],
     response_model=PeliculaResponseDTO,
     status_code=status.HTTP_201_CREATED,
     summary="Crear una película",
@@ -97,6 +99,7 @@ def respuesta_pelicula(descripcion: str) -> dict:
         "Se permite registrar películas con año de estreno futuro."
     ),
     responses={
+        **ERRORES_ACCESO,
         201: respuesta_pelicula("Película creada correctamente."),
         **RESPUESTA_NO_ENCONTRADO,
         **RESP_422,
@@ -159,10 +162,7 @@ def listar_peliculas(
 ):
     peliculas, total = service.listar(**query.model_dump())
 
-    items = [
-        PeliculaResponseDTO.model_validate(pelicula)
-        for pelicula in peliculas
-    ]
+    items = [PeliculaResponseDTO.model_validate(pelicula) for pelicula in peliculas]
 
     return PaginaDTO[PeliculaResponseDTO].crear(
         items=items,
@@ -187,13 +187,12 @@ def obtener_pelicula(
     pelicula_id: PeliculaId,
     service: ServiceDep,
 ):
-    return PeliculaResponseDTO.model_validate(
-        service.obtener(pelicula_id)
-    )
+    return PeliculaResponseDTO.model_validate(service.obtener(pelicula_id))
 
 
 @router.put(
     "/{pelicula_id}",
+    dependencies=[Depends(exigir_admin)],
     response_model=PeliculaResponseDTO,
     summary="Actualizar una película",
     description=(
@@ -201,6 +200,7 @@ def obtener_pelicula(
         "El género indicado debe existir. El ID se conserva."
     ),
     responses={
+        **ERRORES_ACCESO,
         200: respuesta_pelicula("Película actualizada correctamente."),
         **RESPUESTA_NO_ENCONTRADO,
         **RESP_422,
@@ -220,6 +220,7 @@ def actualizar_pelicula(
 
 @router.delete(
     "/{pelicula_id}",
+    dependencies=[Depends(exigir_admin)],
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Eliminar una película",
     description=(
@@ -227,6 +228,7 @@ def actualizar_pelicula(
         "Devuelve una respuesta sin contenido."
     ),
     responses={
+        **ERRORES_ACCESO,
         204: {
             "description": "Película eliminada. Sin cuerpo de respuesta.",
         },

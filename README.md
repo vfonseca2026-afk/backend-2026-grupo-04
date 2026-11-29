@@ -2,7 +2,7 @@
 
 Proyecto grupal de **Desarrollo de Backend (ICINF1108)**. API REST, estilo IMDb, donde las personas aficionadas al cine consultan un catálogo de películas organizado por género y publican reseñas con puntuación de 1 a 10.
 
-> **Estado:** las cuatro entidades están implementadas e integradas en `main`, con 21 operaciones OpenAPI y cuatro seeders explícitos. Hay evidencias de 80 solicitudes HTTP con los códigos esperados y siete pruebas automatizadas aprobadas.
+> **Entrega III:** la rama mantiene 21 operaciones de negocio y agrega siete de autenticación y recuperación, dos de salud, contenedores y controles automatizados.
 
 ## Problemática
 
@@ -22,21 +22,21 @@ Quienes ven películas dejan sus opiniones repartidas en redes sociales y chats,
 
 ## Limitaciones
 
-- El estreno de las películas se registra solo por año.
-- No incluye interfaz gráfica, inicio de sesión, permisos, recomendaciones ni moderación automática.
-- Al reiniciar PostgreSQL con la API funcionando, la primera consulta puede fallar por un problema de reconexión. Los datos se conservan.
+- El estreno de las películas se registra por año.
+- El proyecto se concentra en la API y la operación del backend.
+- La URL institucional y la revisión desplegada se registran después de la promoción.
 
 ## Problemática y alcance: P1–P7
 
 Las siguientes respuestas definen el escenario propuesto por el equipo; no representan resultados de una investigación de usuarios.
 
 - **P1. Situación:** las opiniones sobre películas quedan dispersas en chats y redes sociales, sin una organización común por título y género.
-- **P2. Actores:** personas aficionadas al cine que consultan y publican opiniones; personas encargadas de mantener el catálogo. Estos actores no implican permisos implementados.
+- **P2. Actores:** personas aficionadas al cine que consultan y publican opiniones; personas encargadas de mantener el catálogo. Los miembros publican sus reseñas y las cuentas administradoras mantienen el catálogo.
 - **P3. Consecuencias:** dificultad para encontrar opiniones de una película y trabajo manual para mantener títulos y géneros consistentes.
 - **P4. Información:** géneros, usuarios, películas y reseñas, con los atributos y relaciones indicados en los diagramas.
 - **P5. Acciones previstas:** el sistema debe permitir crear géneros; consultar y mantener géneros; registrar usuarios; consultar y mantener usuarios; registrar películas con un género existente; consultar y mantener películas; filtrar, ordenar y paginar el catálogo; publicar una reseña por usuario y película; consultar y editar reseñas; eliminar reseñas; consultar reseñas de una película; recuperar cambios tras reiniciar. Las cuatro entidades tienen operaciones implementadas; la aceptación completa requiere las verificaciones finales.
-- **P6. Exclusiones:** frontend, autenticación/autorización, recomendaciones o ranking automático, integración con plataformas externas y moderación automática.
-- **P7. Aceptación prevista:** instalación desde copia limpia; cuatro entidades con ID y cuatro atributos útiles; al menos doce endpoints funcionales; CRUD persistente; rechazo de datos y referencias inválidas; tres reglas de negocio comprobables; filtro, orden y paginación en un mismo GET; seeders con al menos dos registros por entidad; pruebas reproducibles con esperado y obtenido. Estos objetivos no están todos completados.
+- **P6. Exclusiones:** frontend, recomendaciones o ranking automático, integración con plataformas externas y moderación automática.
+- **P7. Aceptación prevista:** instalación desde copia limpia; cuatro entidades con ID y cuatro atributos útiles; al menos 15 endpoints de negocio funcionales; CRUD persistente; rechazo de datos y referencias inválidas; tres reglas de negocio comprobables; filtro, orden y paginación en un mismo GET; seeders con al menos dos registros por entidad; pruebas reproducibles con esperado y obtenido.
 
 ## Usar con tu PostgreSQL existente en Docker
 
@@ -56,59 +56,28 @@ Aplica la migración sobre una base destinada a este proyecto; si ya tiene tabla
 | PostgreSQL 16 | Base de datos |
 | Alembic | Migraciones versionadas |
 | uv | Entorno virtual y dependencias |
-| Docker Compose | PostgreSQL reproducible (opcional) |
+| Docker Compose | API, PostgreSQL, Adminer y correo local de prueba |
 
 ---
 
 ## Ejecución desde una copia limpia
 
-Los PR de las cuatro entidades y de las evidencias están fusionados en `main` en la versión auditada. La secuencia siguiente utiliza esa rama; las ramas de cada integrante se conservan para contribuciones posteriores.
-
-Requisitos: Python 3.12+, [uv](https://docs.astral.sh/uv/), Git y Docker (o un PostgreSQL local).
+Clona la rama, copia `.env.example` a `.env`, configura `DB_PASSWORD` y genera `JWT_SECRET`.
 
 ```powershell
-# 1. Clonar e instalar dependencias
-git clone https://github.com/vfonseca2026-afk/backend-2026-grupo-04.git
+git clone --branch feature/integracion-documentacion https://github.com/vfonseca2026-afk/backend-2026-grupo-04.git
 cd backend-2026-grupo-04
-uv sync
-
-# 2. Solo si aún NO tienes un .env configurado
-Copy-Item .env.example .env  # Solo PowerShell
-# Si ya tienes un .env conectado a Docker, CONSÉRVALO y omite esta copia.
-#    edita .env y cambia DB_PASSWORD
-
-# 3. Base de datos PostgreSQL (con Docker)
-docker compose up -d
-docker compose ps
-# Esperar a que el servicio db esté healthy.
-
-# 4. Migraciones (crea las tablas desde cero)
-uv run alembic upgrade head
-
-# 5. Cargar las cuatro entidades explícitamente
-uv run python -m app.seed
-
-# 6. Iniciar la API
-uv run uvicorn app.main:app --reload
+Copy-Item .env.example .env
+uv run python -c "import secrets; print(secrets.token_hex(32))"
+# Guarda el resultado como JWT_SECRET en .env
+docker compose build api
+docker compose up -d --wait db
+docker compose run --rm api alembic upgrade head
+docker compose run --rm api python -m app.seed
+docker compose --profile correo up -d api adminer mailpit
 ```
 
-- Swagger (OpenAPI interactivo): <http://127.0.0.1:8000/docs>
-- ReDoc: <http://127.0.0.1:8000/redoc>
-- Especificación JSON: <http://127.0.0.1:8000/openapi.json>
-
-**Si el puerto 5432 está ocupado** (otro PostgreSQL o contenedor): cambia `DB_PORT=5433` en tu `.env` y vuelve a ejecutar `docker compose up -d`; el `docker-compose.yml` usa ese mismo valor.
-
-**Sin Docker:** instala PostgreSQL, crea el usuario y la base con los mismos valores del `.env` y salta el paso 3.
-
-En Linux, sustituir la copia de PowerShell por:
-
-```bash
-test -f .env || cp .env.example .env
-nano .env
-```
-
-Los comandos `uv`, `git` y `docker compose` de la secuencia son los mismos. Docker debe estar instalado y en ejecución.
-La aplicación usa el puerto 8000; cambiar el puerto de PostgreSQL no cambia el de Swagger.
+Swagger está en <http://localhost:8000/docs>. Consulta [contenedores](docs/contenedores.md) para ver puertos, logs y parada. Si usas PostgreSQL externo con Uvicorn local, ajusta la conexión y el SMTP a los servicios publicados.
 
 ### Variables de entorno (`.env.example`)
 
@@ -119,10 +88,15 @@ La aplicación usa el puerto 8000; cambiar el puerto de PostgreSQL no cambia el 
 | `DB_NAME` | `cine_resenas` | Nombre de la base |
 | `DB_USER` | `cine` | Usuario |
 | `DB_PASSWORD` | `cambiar_esta_clave` | Contraseña (poner una propia en tu `.env`) |
+| `JWT_SECRET` | Sin valor de ejemplo | Clave aleatoria de al menos 32 bytes |
+| `COOKIE_SECURE` | `false` en local | Usa `true` en HTTPS |
+| `CORS_ORIGINS` | `http://localhost:8000` | Orígenes exactos separados por coma |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` | `mailpit`, `1025`, remitente de ejemplo | Correo y remitente |
+| `SMTP_STARTTLS`, `SMTP_USER`, `SMTP_PASSWORD` | TLS deshabilitado en Mailpit | TLS y credenciales en el entorno institucional |
 
 ### Migraciones y seeders
 
-- **Migraciones:** `migrations/versions/0001_crear_tablas.py` crea `generos`, `usuarios`, `peliculas` y `resenas` desde cero. Se aplican con `uv run alembic upgrade head` y se revierten con `uv run alembic downgrade base`.
+- **Migraciones:** `migrations/versions/0001_crear_tablas.py` crea `generos`, `usuarios`, `peliculas` y `resenas` desde cero. Las revisiones posteriores crean cuentas, sesiones y recuperación. Se aplican con `uv run alembic upgrade head`.
 - **Seeders disponibles:** Géneros, Usuarios, Películas y Reseñas. Ejecutar `uv run python -m app.seed` después de aplicar migraciones. El orden es Géneros → Usuarios → Películas → Reseñas. Cada tabla se carga solo si está vacía; si ya contiene registros, se omite. No se completan cargas parciales.
 - **Datos de Usuarios:** seis usuarios ficticios, cinco activos y uno inactivo.
 - **Datos de Reseñas:** diez reseñas ficticias creadas mediante el servicio sobre combinaciones distintas de usuarios activos y películas estrenadas. Se necesitan al menos diez combinaciones disponibles; las condiciones se comprueban antes de comenzar esa carga. Los IDs se recuperan de la base.
@@ -320,6 +294,8 @@ PostgreSQL depende de que las migraciones correspondientes estén aplicadas.
 ---
 
 ## Contrato REST
+
+Consulta [seguridad](docs/seguridad.md) para revisar el contrato Bearer, los permisos, recuperación y la preparación de cuentas de demostración. OpenAPI describe los DTO de las rutas nuevas.
 
 Documentado en Swagger (`/docs`). Todas las colecciones usan sustantivos en plural. Estado «Implementado» describe el código y registro de la operación; no acredita su verificación HTTP final.
 
@@ -553,19 +529,9 @@ Las áreas indican seguimiento principal, no tareas exclusivas: todos participan
 - `.env` y `.venv` no se suben; solo se comparte `.env.example` sin credenciales reales.
 
 
-## Verificación y alcance de las pruebas existentes
+## Verificación de la entrega final
 
-```powershell
-uv run python -m unittest discover -s tests -v
-uv run alembic current
-uv run alembic check
-```
-
-La prueba del contrato exige las 21 combinaciones exactas de ruta y método. Las siete pruebas se ejecutaron nuevamente sobre la copia del commit integrado `950b047` y aprobaron. Las evidencias previas registran `0001 (head)` y `No new upgrade operations detected.` en Alembic. La auditoría de `950b047` confirmó que el código de aplicación no cambió desde el commit `04576be` probado por HTTP; las diferencias posteriores corresponden a documentación de evidencias.
-
-El resto de la batería conserva principalmente el alcance de Géneros. La comprobación del contrato confirma registro y documentación, no ejecuta las 21 operaciones.
-
-Los tests automatizados invocan las funciones de rutas y servicios con una base SQLite temporal aislada: verifican CRUD, validaciones, excepciones de dominio, contrato y conservación al reabrir conexiones. No son pruebas HTTP de extremo a extremo ni verifican los manejadores HTTP. No sustituyen la prueba de migraciones y reinicio con PostgreSQL. Las comprobaciones HTTP y de PostgreSQL están registradas en `tests_manual/evidencias.md` y sus respaldos. Una nueva modificación de código requiere repetir las pruebas que pueda afectar.
+Consulta [pruebas y cobertura](docs/pruebas-finales.md) para ejecutar unitarias, integración y E2E juntas o por separado. El pipeline ejecuta Ruff, comprueba las migraciones y construye la imagen tras pasar las pruebas. La [guía de Kubero UCT](docs/kubero.md) explica promoción, salud y reversión.
 
 ## Estado de contribuciones e integración
 
@@ -583,8 +549,8 @@ Estos conteos corresponden a esa revisión y aumentarán con los siguientes avan
 
 ## Documentos de seguimiento
 
+- [Retroalimentación](docs/retroalimentacion.md) y [guion de defensa](docs/defensa.md).
 - [Backlog actualizado](docs/backlog.md): avances comprobados, pendientes y limitaciones.
-- [Estado inicial histórico](docs/estado-inicial.md): describe únicamente la base de partida; sus pendientes originales no representan el estado final.
 - [Evidencias vigentes](tests_manual/evidencias.md): resultados y alcance de las comprobaciones.
 
 Antes de agregar archivos, revisar `git status --short`; `.env`, `.venv` y credenciales reales no se publican. Si un archivo ya estaba versionado, agregarlo a .gitignore no lo retira del historial.

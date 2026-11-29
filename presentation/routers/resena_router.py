@@ -16,6 +16,7 @@ from presentation.schemas.dtos.resena_dto import (
     ResenaResponseDTO,
     ResenaUpdateDTO,
 )
+from presentation.security.acceso import ERRORES_ACCESO, IdentidadDep
 
 router = APIRouter(tags=["Reseñas"])
 
@@ -86,10 +87,7 @@ def construir_pagina(
     pagina: int,
     limite: int,
 ) -> PaginaDTO[ResenaResponseDTO]:
-    items = [
-        ResenaResponseDTO.model_validate(resena)
-        for resena in resenas
-    ]
+    items = [ResenaResponseDTO.model_validate(resena) for resena in resenas]
 
     return PaginaDTO[ResenaResponseDTO].crear(
         items=items,
@@ -110,6 +108,7 @@ def construir_pagina(
         "existir y solo se admite una reseña por usuario y película."
     ),
     responses={
+        **ERRORES_ACCESO,
         201: respuesta_resena("Reseña creada correctamente."),
         **RESP_400,
         **RESP_404,
@@ -117,7 +116,8 @@ def construir_pagina(
         **RESP_422,
     },
 )
-def crear_resena(datos: ResenaCreateDTO, service: ServiceDep):
+def crear_resena(datos: ResenaCreateDTO, service: ServiceDep, identidad: IdentidadDep):
+    identidad.requerir_propietario(datos.usuario_id)
     resena = service.crear(**datos.model_dump())
     return ResenaResponseDTO.model_validate(resena)
 
@@ -171,9 +171,7 @@ def listar_resenas(
     },
 )
 def obtener_resena(resena_id: ResenaId, service: ServiceDep):
-    return ResenaResponseDTO.model_validate(
-        service.obtener(resena_id)
-    )
+    return ResenaResponseDTO.model_validate(service.obtener(resena_id))
 
 
 @router.put(
@@ -186,6 +184,7 @@ def obtener_resena(resena_id: ResenaId, service: ServiceDep):
         "seguir activo y la película debe cumplir el criterio de estreno."
     ),
     responses={
+        **ERRORES_ACCESO,
         200: respuesta_resena("Reseña actualizada correctamente."),
         **RESP_400,
         **RESP_404,
@@ -196,7 +195,9 @@ def actualizar_resena(
     resena_id: ResenaId,
     datos: ResenaUpdateDTO,
     service: ServiceDep,
+    identidad: IdentidadDep,
 ):
+    identidad.requerir_propietario(service.obtener(resena_id).usuario_id)
     resena = service.actualizar(
         resena_id=resena_id,
         **datos.model_dump(),
@@ -213,12 +214,14 @@ def actualizar_resena(
         "No exige que su autor continúe activo."
     ),
     responses={
+        **ERRORES_ACCESO,
         204: {"description": "Reseña eliminada. Sin cuerpo de respuesta."},
         **RESP_404,
         **RESP_422,
     },
 )
-def eliminar_resena(resena_id: ResenaId, service: ServiceDep):
+def eliminar_resena(resena_id: ResenaId, service: ServiceDep, identidad: IdentidadDep):
+    identidad.requerir_propietario(service.obtener(resena_id).usuario_id)
     service.eliminar(resena_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 

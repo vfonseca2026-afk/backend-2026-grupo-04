@@ -18,15 +18,11 @@ class UsuarioService:
         usuario = self.repository.obtener_por_id(usuario_id)
 
         if usuario is None:
-            raise RecursoNoEncontradoError(
-                "No existe un usuario con el ID solicitado."
-            )
+            raise RecursoNoEncontradoError("No existe un usuario con el ID solicitado.")
 
         return usuario
 
-    def listar(
-        self, pagina: int, limite: int
-    ) -> tuple[list[Usuario], int]:
+    def listar(self, pagina: int, limite: int) -> tuple[list[Usuario], int]:
         offset = (pagina - 1) * limite
 
         usuarios = self.repository.listar(offset=offset, limite=limite)
@@ -63,15 +59,9 @@ class UsuarioService:
         existente = self.repository.obtener_por_email(usuario.email)
 
         if existente is not None and existente.id != usuario.id:
-            raise ConflictoError(
-                "Ya existe un usuario con ese correo electrónico."
-            )
+            raise ConflictoError("Ya existe un usuario con ese correo electrónico.")
 
-        existente = self.repository.obtener_por_nombre_usuario(
-            usuario.nombre_usuario
-        )
+        existente = self.repository.obtener_por_nombre_usuario(usuario.nombre_usuario)
 
         if existente is not None and existente.id != usuario.id:
-            raise ConflictoError(
-                "Ya existe un usuario con ese nombre de usuario."
-            )
+            raise ConflictoError("Ya existe un usuario con ese nombre de usuario.")

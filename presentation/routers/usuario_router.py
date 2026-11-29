@@ -11,6 +11,7 @@ from presentation.schemas.dtos.usuario_dto import (
     UsuarioResponseDTO,
     UsuarioUpdateDTO,
 )
+from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
 
 router = APIRouter(prefix="/usuarios", tags=["Usuarios"])
 
@@ -51,11 +52,13 @@ def respuesta_usuario(descripcion: str, ejemplo: dict) -> dict:
 
 @router.post(
     "",
+    dependencies=[Depends(exigir_admin)],
     response_model=UsuarioResponseDTO,
     status_code=status.HTTP_201_CREATED,
     summary="Crear un usuario",
     description="Registra un usuario con correo y nombre únicos.",
     responses={
+        **ERRORES_ACCESO,
         201: respuesta_usuario(
             "Usuario creado correctamente.",
             EJEMPLO_USUARIO,
@@ -74,10 +77,12 @@ def crear_usuario(datos: UsuarioCreateDTO, service: ServiceDep):
 
 @router.get(
     "",
+    dependencies=[Depends(exigir_admin)],
     response_model=PaginaDTO[UsuarioResponseDTO],
     summary="Listar usuarios",
     description="Devuelve usuarios ordenados por ID, con paginación.",
     responses={
+        **ERRORES_ACCESO,
         200: {
             "description": "Página de usuarios y metadatos de paginación.",
             "content": {
@@ -126,10 +131,7 @@ def listar_usuarios(
     ] = 10,
 ):
     usuarios, total = service.listar(pagina=pagina, limite=limite)
-    items = [
-        UsuarioResponseDTO.model_validate(usuario)
-        for usuario in usuarios
-    ]
+    items = [UsuarioResponseDTO.model_validate(usuario) for usuario in usuarios]
 
     return PaginaDTO[UsuarioResponseDTO].crear(
         items=items,
@@ -141,10 +143,12 @@ def listar_usuarios(
 
 @router.get(
     "/{usuario_id}",
+    dependencies=[Depends(exigir_admin)],
     response_model=UsuarioResponseDTO,
     summary="Obtener un usuario",
     description="Consulta un usuario mediante su identificador positivo.",
     responses={
+        **ERRORES_ACCESO,
         200: respuesta_usuario(
             "Usuario encontrado.",
             EJEMPLO_USUARIO,
@@ -154,13 +158,12 @@ def listar_usuarios(
     },
 )
 def obtener_usuario(usuario_id: UsuarioId, service: ServiceDep):
-    return UsuarioResponseDTO.model_validate(
-        service.obtener(usuario_id)
-    )
+    return UsuarioResponseDTO.model_validate(service.obtener(usuario_id))
 
 
 @router.put(
     "/{usuario_id}",
+    dependencies=[Depends(exigir_admin)],
     response_model=UsuarioResponseDTO,
     summary="Actualizar un usuario",
     description=(
@@ -168,6 +171,7 @@ def obtener_usuario(usuario_id: UsuarioId, service: ServiceDep):
         "Conserva su ID y fecha de registro."
     ),
     responses={
+        **ERRORES_ACCESO,
         200: respuesta_usuario(
             "Usuario actualizado correctamente.",
             EJEMPLO_USUARIO_ACTUALIZADO,
@@ -193,10 +197,12 @@ def actualizar_usuario(
 
 @router.delete(
     "/{usuario_id}",
+    dependencies=[Depends(exigir_admin)],
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Eliminar un usuario",
     description="Elimina el usuario y sus reseñas asociadas.",
     responses={
+        **ERRORES_ACCESO,
         204: {
             "description": "Usuario eliminado. Sin cuerpo de respuesta.",
         },

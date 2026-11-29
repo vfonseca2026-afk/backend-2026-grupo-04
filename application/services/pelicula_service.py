@@ -106,6 +106,4 @@ class PeliculaService:
 
     def _validar_genero(self, genero_id: int) -> None:
         if self.genero_repository.obtener_por_id(genero_id) is None:
-            raise RecursoNoEncontradoError(
-                f"No existe el género con ID {genero_id}."
-            )
+            raise RecursoNoEncontradoError(f"No existe el género con ID {genero_id}.")

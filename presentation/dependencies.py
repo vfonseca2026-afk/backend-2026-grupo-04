@@ -6,14 +6,13 @@ from sqlalchemy.orm import Session
 
 from application.services.genero_service import GeneroService
 from application.services.pelicula_service import PeliculaService
+from application.services.resena_service import ResenaService
 from application.services.usuario_service import UsuarioService
 from infrastructure.database import SessionLocal
 from infrastructure.repositories.genero_repository import GeneroRepository
 from infrastructure.repositories.pelicula_repository import PeliculaRepository
-from infrastructure.repositories.usuario_repository import UsuarioRepository
-from application.services.resena_service import ResenaService
 from infrastructure.repositories.resena_repository import ResenaRepository
-
+from infrastructure.repositories.usuario_repository import UsuarioRepository
 
 
 def get_session() -> Iterator[Session]:
@@ -45,6 +44,7 @@ def get_pelicula_service(session: SessionDep) -> PeliculaService:
         repository=PeliculaRepository(session),
         genero_repository=GeneroRepository(session),
     )
+
 
 def get_resena_service(session: SessionDep) -> ResenaService:
     return ResenaService(

@@ -1,6 +1,8 @@
 # Entorno y secretos (NUNCA subir credenciales reales)
 .venv/
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -10,3 +12,9 @@ __pycache__/
 # Editores
 .idea/
 .vscode/
+
+# Reportes de pruebas locales
+.coverage
+coverage.xml
+htmlcov/
+test-results/

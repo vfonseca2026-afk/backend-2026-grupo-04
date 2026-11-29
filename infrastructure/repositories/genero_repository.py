@@ -53,9 +53,7 @@ class GeneroRepository:
         return [genero_mapper.a_dominio(modelo) for modelo in modelos]
 
     def contar(self) -> int:
-        return self.session.scalar(
-            select(func.count()).select_from(GeneroModel)
-        )
+        return self.session.scalar(select(func.count()).select_from(GeneroModel))
 
     def contar_peliculas(self, genero_id: int) -> int:
         """Cuántas películas pertenecen al género (relación 1:N)."""

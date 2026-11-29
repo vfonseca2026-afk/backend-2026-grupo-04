@@ -27,9 +27,7 @@ class ResenaModel(Base):
         UniqueConstraint(
             "usuario_id", "pelicula_id", name="uq_resenas_usuario_pelicula"
         ),
-        CheckConstraint(
-            "puntuacion BETWEEN 1 AND 10", name="ck_resenas_puntuacion"
-        ),
+        CheckConstraint("puntuacion BETWEEN 1 AND 10", name="ck_resenas_puntuacion"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

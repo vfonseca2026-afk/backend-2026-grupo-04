@@ -1,15 +1,24 @@
-# PostgreSQL para desarrollo. Usa los mismos valores que tu archivo .env.
-#   docker compose up -d      -> levanta la base
-#   docker compose down       -> la detiene (los datos se conservan en el volumen)
 services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+    ports:
+      - "${API_HOST:-127.0.0.1}:${API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
     image: postgres:16
     environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER:?configura DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?configura DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:?configura DB_NAME}
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
@@ -17,6 +26,22 @@ services:
       retries: 10
     volumes:
       - pgdata_resenas:/var/lib/postgresql/data
+
+  adminer:
+    image: adminer:5
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mailpit:
+    image: axllent/mailpit:v1.27.0
+    profiles: [correo]
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
 volumes:
   pgdata_resenas:
