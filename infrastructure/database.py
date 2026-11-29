@@ -31,7 +31,7 @@ url = URL.create(
 )
 
 # echo=True imprime en consola el SQL que genera el ORM (útil para aprender).
-engine = create_engine(url, echo=False)
+engine = create_engine(url, echo=False, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
