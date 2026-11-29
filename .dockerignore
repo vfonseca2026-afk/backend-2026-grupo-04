@@ -14,3 +14,7 @@ venv
 *.log
 .idea
 .vscode
+.coverage
+coverage.xml
+htmlcov/
+test-results/

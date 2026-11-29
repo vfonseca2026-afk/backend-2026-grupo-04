@@ -1,0 +1,97 @@
+name: Backend
+
+on:
+  pull_request:
+    branches: [main, feature/integracion-documentacion]
+  push:
+    branches: [main, feature/integracion-documentacion]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: cine_ci_test
+          POSTGRES_USER: cine_ci
+          POSTGRES_PASSWORD: solo_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cine_ci -d cine_ci_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      mailpit:
+        image: axllent/mailpit:v1.27.0
+        ports: ["1025:1025", "8025:8025"]
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: cine_ci_test
+      DB_USER: cine_ci
+      DB_PASSWORD: solo_ci
+      RUN_POSTGRES_TESTS: 1
+      COOKIE_SECURE: "false"
+      CORS_ORIGINS: http://127.0.0.1:8000
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: 1025
+      SMTP_STARTTLS: "false"
+      MAILPIT_API: http://127.0.0.1:8025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+          python-version: "3.13"
+      - name: Instalar dependencias bloqueadas
+        run: uv sync --locked
+      - name: Linter
+        run: uv run --locked ruff check app application domain infrastructure migrations presentation tests
+      - name: Verificar formato
+        run: uv run --locked ruff format --check app application domain infrastructure migrations presentation tests
+      - name: Preparar datos de prueba
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          uv run --locked alembic upgrade head
+          uv run --locked alembic check
+          curl --fail --silent --retry-connrefused --retry 10 "$MAILPIT_API/readyz"
+      - name: Pruebas unitarias, integración, E2E y cobertura
+        run: |
+          mkdir -p test-results
+          uv run --locked python -m pytest -v --junitxml=test-results/pytest.xml --cov --cov-report=term --cov-report=xml:test-results/coverage.xml
+      - name: Publicar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruebas-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: ignore
+
+  imagen:
+    needs: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen de la revisión
+        shell: bash
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          docker build --build-arg "APP_REVISION=$GITHUB_SHA" -t "$image" .
+          echo "IMAGEN=$image" >> "$GITHUB_ENV"
+      - name: Publicar imagen validada para promoción
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGEN" | tee imagen-publicada.txt
+          cat imagen-publicada.txt >> "$GITHUB_STEP_SUMMARY"
