@@ -24,7 +24,7 @@ def pagina(archivo: Path):
             "Cache-Control": "no-store",
             "Content-Security-Policy": (
                 "default-src 'none'; script-src 'self'; style-src 'self'; "
-                "connect-src 'self'; base-uri 'none'; form-action 'none'; "
+                "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; "
                 "frame-ancestors 'none'"
             ),
             "Referrer-Policy": "no-referrer",

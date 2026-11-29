@@ -8,5 +8,19 @@
 </head>
 <body>
 <header><a class="logo" href="/catalogo">CineDB</a><span>Catálogo de películas</span><button id="salir">Cerrar sesión</button></header>
-<main><p role="status" id="aviso">Comprobando sesión…</p><section id="contenido" hidden><h1>Cartelera</h1></section></main>
-</body></html>
+<main>
+  <p role="status" id="aviso">Comprobando sesión…</p>
+  <section id="cartelera" hidden>
+    <div class="cabecera"><h1>Cartelera</h1>
+      <form id="buscar" role="search"><input type="search" name="titulo" aria-label="Título de película" placeholder="Buscar por título" maxlength="150"><button>Buscar</button></form>
+    </div>
+    <p id="resultados"></p><div id="peliculas" class="rejilla"></div>
+    <nav id="paginas" aria-label="Páginas de películas"></nav>
+  </section>
+  <section id="ficha" hidden>
+    <a id="volver" href="#">← Volver a la cartelera</a>
+    <div class="detalle"><div id="arte"></div><div><h1 id="titulo"></h1><p id="metadatos"></p><p id="sinopsis"></p><p id="director"></p></div></div>
+    <h2>Reseñas de la comunidad</h2><div id="acciones"></div>
+    <div id="resenas"></div><nav id="paginas-resenas" aria-label="Páginas de reseñas"></nav>
+  </section>
+</main></body></html>
