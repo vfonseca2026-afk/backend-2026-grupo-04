@@ -121,3 +121,13 @@ Las evidencias HTTP complementan ese alcance.
 
 - [x] Documentar las operaciones en OpenAPI y Swagger UI.
 - [x] Registrar resultados y limitaciones conocidas.
+
+## Entrega III
+
+| Hito | Estado comprobable |
+| --- | --- |
+| Corregir | T28 corregido y cubierto por una prueba de regresión. Falta incorporar observaciones docentes que reciba el grupo. |
+| Asegurar | Registro, login, permisos, rotación y recuperación implementados en la rama de integración. |
+| Automatizar | Pruebas en tres niveles, cobertura, lint, formato y construcción en GitHub Actions. |
+| Operar | Arranque local y salud verificados. Pendiente configurar la promoción y registrar la evidencia de Kubero UCT. |
+| Entregar | La coordinación del grupo integra los PR y etiqueta la revisión evaluada tras comprobar el despliegue. |

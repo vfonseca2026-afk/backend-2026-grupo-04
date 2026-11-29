@@ -1,6 +1,8 @@
 # Entorno y secretos (NUNCA subir credenciales reales)
 .venv/
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
