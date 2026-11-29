@@ -2,6 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
+from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
+
 from application.services.pelicula_service import PeliculaService
 from presentation.dependencies import get_pelicula_service
 from presentation.schemas.dtos.error_dto import RESP_404, RESP_422
@@ -89,6 +91,7 @@ def respuesta_pelicula(descripcion: str) -> dict:
 
 @router.post(
     "",
+    dependencies=[Depends(exigir_admin)],
     response_model=PeliculaResponseDTO,
     status_code=status.HTTP_201_CREATED,
     summary="Crear una película",
@@ -97,6 +100,7 @@ def respuesta_pelicula(descripcion: str) -> dict:
         "Se permite registrar películas con año de estreno futuro."
     ),
     responses={
+        **ERRORES_ACCESO,
         201: respuesta_pelicula("Película creada correctamente."),
         **RESPUESTA_NO_ENCONTRADO,
         **RESP_422,
@@ -194,6 +198,7 @@ def obtener_pelicula(
 
 @router.put(
     "/{pelicula_id}",
+    dependencies=[Depends(exigir_admin)],
     response_model=PeliculaResponseDTO,
     summary="Actualizar una película",
     description=(
@@ -201,6 +206,7 @@ def obtener_pelicula(
         "El género indicado debe existir. El ID se conserva."
     ),
     responses={
+        **ERRORES_ACCESO,
         200: respuesta_pelicula("Película actualizada correctamente."),
         **RESPUESTA_NO_ENCONTRADO,
         **RESP_422,
@@ -220,6 +226,7 @@ def actualizar_pelicula(
 
 @router.delete(
     "/{pelicula_id}",
+    dependencies=[Depends(exigir_admin)],
     status_code=status.HTTP_204_NO_CONTENT,
     summary="Eliminar una película",
     description=(
@@ -227,6 +234,7 @@ def actualizar_pelicula(
         "Devuelve una respuesta sin contenido."
     ),
     responses={
+        **ERRORES_ACCESO,
         204: {
             "description": "Película eliminada. Sin cuerpo de respuesta.",
         },
