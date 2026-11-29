@@ -10,3 +10,9 @@ El workflow Backend verifica PR y pushes. Tras superar los controles, construye 
 6. Para revertir, promueve el digest anterior si es compatible con el esquema vigente. Si la reversión exige modificar el esquema, revisa el respaldo y el procedimiento de restauración antes de ejecutar un downgrade.
 
 La URL, el nombre de app y la revisión ejecutada deben completarse con evidencia del entorno institucional.
+
+### Redespliegue automático de revisiones compatibles
+
+En pushes a `main`, el job `promover` comienza después de `calidad` e `imagen`. Utiliza el secret `KUBERO_TOKEN` de GitHub Actions para cambiar la etiqueta de `cinedb / production / backend` al SHA publicado. Si `main` ya avanzó, la ejecución anterior omite la promoción. El job comprueba tres respuestas consecutivas de salud con el SHA esperado. Si la revisión promovida no se estabiliza, solicita la reversión a la etiqueta previa y marca la ejecución como fallida.
+
+Si cambian `migrations/` o `alembic.ini` entre la revisión activa y la publicada, el job detiene la actualización antes de cambiar la imagen. Aplica el procedimiento de respaldo, migración y promoción manual de esta guía. Antes de rotar el token, genera su reemplazo en el perfil de Kubero y actualiza `KUBERO_TOKEN` en los secretos de Actions.
