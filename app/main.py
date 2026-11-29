@@ -1,5 +1,8 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from presentation.error_handlers import registrar_manejadores_de_errores
 from presentation.routers.auth_router import router as auth_router
@@ -50,3 +53,10 @@ app.include_router(pelicula_router)
 app.include_router(resena_router)
 
 app.include_router(cuenta_router)
+app.mount(
+    "/catalogo/recursos",
+    StaticFiles(
+        directory=Path(__file__).resolve().parents[1] / "presentation/catalogo/assets"
+    ),
+    name="recursos_catalogo",
+)

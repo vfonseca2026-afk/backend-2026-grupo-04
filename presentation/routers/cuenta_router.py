@@ -9,13 +9,22 @@ router = APIRouter(include_in_schema=False)
 
 @router.get("/cuenta")
 def cuenta():
+    return pagina(RECURSOS / "index.html")
+
+
+@router.get("/catalogo")
+def catalogo():
+    return pagina(RECURSOS.parent / "catalogo" / "index.html")
+
+
+def pagina(archivo: Path):
     return FileResponse(
-        RECURSOS / "index.html",
+        archivo,
         headers={
             "Cache-Control": "no-store",
             "Content-Security-Policy": (
                 "default-src 'none'; script-src 'self'; style-src 'self'; "
-                "connect-src 'self'; base-uri 'none'; form-action 'none'; "
+                "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; "
                 "frame-ancestors 'none'"
             ),
             "Referrer-Policy": "no-referrer",

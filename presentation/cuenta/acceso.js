@@ -64,13 +64,9 @@ function formulario(id, ejecutar, errores = {}) {
 }
 
 formulario("login", async (datos, form) => {
-  const { access_token: access } = await pedir("/auth/login", { datos });
-  const identidad = await pedir("/auth/me", { metodo: "GET", access });
-  document.querySelector("#sesion-email").textContent = datos.email;
-  document.querySelector("#sesion-rol").textContent = identidad.rol;
-  document.querySelector("#sesion-id").textContent = identidad.usuario_id;
+  await pedir("/auth/login", { datos });
   form.reset();
-  mostrar("sesion");
+  location.replace("/catalogo");
 }, { 401: "El correo o la contraseña no son válidos, o el acceso está bloqueado temporalmente." });
 
 formulario("registro", async (datos) => {
@@ -92,8 +88,3 @@ formulario("reset", async ({ token, password, confirmacion }) => {
   await pedir("/auth/restablecer", { datos: { token: token.trim(), password } });
   mostrar("login", "Contraseña actualizada. Inicia sesión con la nueva.");
 }, { 401: "El código no es válido, ya se utilizó o venció. Puedes solicitar otro." });
-
-formulario("salir", async () => {
-  await pedir("/auth/logout");
-  mostrar("login", "Sesión cerrada.");
-});
