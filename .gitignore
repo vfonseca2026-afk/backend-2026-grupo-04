@@ -10,3 +10,9 @@ __pycache__/
 # Editores
 .idea/
 .vscode/
+
+# Reportes de pruebas locales
+.coverage
+coverage.xml
+htmlcov/
+test-results/

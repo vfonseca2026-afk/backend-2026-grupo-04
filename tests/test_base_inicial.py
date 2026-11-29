@@ -16,8 +16,9 @@ class BaseInicialTests(unittest.TestCase):
         # Importar la app no abre conexión. El lifespan está deshabilitado y la
         # sesión se sustituye por una BD de prueba; no se invoca el seeder real.
         cls.entorno = dict(os.environ)
-        os.environ.update(DB_USER='test', DB_PASSWORD='test', DB_HOST='127.0.0.1',
-                          DB_PORT='1', DB_NAME='test')
+        for clave, valor in dict(DB_USER='test', DB_PASSWORD='test', DB_HOST='127.0.0.1',
+                                DB_PORT='1', DB_NAME='test').items():
+            os.environ.setdefault(clave, valor)
         database = importlib.import_module('infrastructure.database')
         from infrastructure import models  # noqa: F401
         from app.main import app
