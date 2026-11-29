@@ -51,10 +51,7 @@ class UsuarioRepository:
 
     def listar(self, offset: int, limite: int) -> list[Usuario]:
         consulta = (
-            select(UsuarioModel)
-            .order_by(UsuarioModel.id)
-            .offset(offset)
-            .limit(limite)
+            select(UsuarioModel).order_by(UsuarioModel.id).offset(offset).limit(limite)
         )
         modelos = self.session.scalars(consulta).all()
 

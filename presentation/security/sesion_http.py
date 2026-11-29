@@ -10,7 +10,9 @@ COOKIE = "refresh_token"
 def origenes() -> list[str]:
     return [
         origen.strip()
-        for origen in os.getenv("CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000").split(",")
+        for origen in os.getenv(
+            "CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000"
+        ).split(",")
         if origen.strip() and "*" not in origen
     ]
 

@@ -41,7 +41,13 @@ def clave_jwt() -> str:
 
 def emitir_jwt(usuario_id: int, proposito: str, vence: datetime, **claims) -> str:
     return jwt.encode(
-        {"iss": _EMISOR, "sub": str(usuario_id), "type": proposito, "exp": vence, **claims},
+        {
+            "iss": _EMISOR,
+            "sub": str(usuario_id),
+            "type": proposito,
+            "exp": vence,
+            **claims,
+        },
         clave_jwt(),
         algorithm=ALGORITMO,
     )

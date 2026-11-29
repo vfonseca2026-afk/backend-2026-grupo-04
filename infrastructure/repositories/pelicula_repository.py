@@ -30,9 +30,7 @@ class PeliculaRepository:
         return pelicula_mapper.a_dominio(modelo)
 
     def contar(self) -> int:
-        return self.session.scalar(
-            select(func.count()).select_from(PeliculaModel)
-        )
+        return self.session.scalar(select(func.count()).select_from(PeliculaModel))
 
     def listar_filtrado(
         self,
@@ -62,28 +60,18 @@ class PeliculaRepository:
             filtros.append(PeliculaModel.anio_estreno == anio)
 
         if clasificacion is not None:
-            filtros.append(
-                PeliculaModel.clasificacion == clasificacion.value
-            )
+            filtros.append(PeliculaModel.clasificacion == clasificacion.value)
 
         if titulo is not None:
-            filtros.append(
-                PeliculaModel.titulo.icontains(titulo, autoescape=True)
-            )
+            filtros.append(PeliculaModel.titulo.icontains(titulo, autoescape=True))
 
         # El total se calcula sobre todos los registros filtrados,
         # antes de aplicar la paginación.
         total = self.session.scalar(
-            select(func.count())
-            .select_from(PeliculaModel)
-            .where(*filtros)
+            select(func.count()).select_from(PeliculaModel).where(*filtros)
         )
 
-        orden = (
-            columna.desc()
-            if direccion == "desc"
-            else columna.asc()
-        )
+        orden = columna.desc() if direccion == "desc" else columna.asc()
 
         consulta = (
             select(PeliculaModel)
@@ -95,10 +83,7 @@ class PeliculaRepository:
 
         modelos = self.session.scalars(consulta).all()
 
-        items = [
-            pelicula_mapper.a_dominio(modelo)
-            for modelo in modelos
-        ]
+        items = [pelicula_mapper.a_dominio(modelo) for modelo in modelos]
 
         return items, total
 

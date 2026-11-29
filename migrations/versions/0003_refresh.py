@@ -13,7 +13,12 @@ def upgrade():
     op.create_table(
         "refresh_tokens",
         sa.Column("huella", sa.String(64), primary_key=True),
-        sa.Column("usuario_id", sa.Integer, sa.ForeignKey("cuentas.usuario_id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "usuario_id",
+            sa.Integer,
+            sa.ForeignKey("cuentas.usuario_id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("familia", sa.Uuid, nullable=False),
         sa.Column("vence", sa.DateTime(timezone=True), nullable=False),
         sa.Column("usado", sa.Boolean, nullable=False),

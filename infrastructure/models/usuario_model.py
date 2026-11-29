@@ -14,9 +14,7 @@ class UsuarioModel(Base):
     __tablename__ = "usuarios"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    nombre_usuario: Mapped[str] = mapped_column(
-        String(50), unique=True, index=True
-    )
+    nombre_usuario: Mapped[str] = mapped_column(String(50), unique=True, index=True)
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
     fecha_registro: Mapped[datetime] = mapped_column(

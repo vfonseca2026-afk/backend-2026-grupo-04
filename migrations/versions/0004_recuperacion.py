@@ -11,7 +11,9 @@ depends_on = None
 
 def upgrade():
     op.add_column("cuentas", sa.Column("recuperacion_jti", sa.String(32)))
-    op.add_column("cuentas", sa.Column("recuperacion_solicitada", sa.DateTime(timezone=True)))
+    op.add_column(
+        "cuentas", sa.Column("recuperacion_solicitada", sa.DateTime(timezone=True))
+    )
 
 
 def downgrade():

@@ -2,12 +2,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from presentation.error_handlers import registrar_manejadores_de_errores
-from presentation.routers.salud_router import router as salud_router
 from presentation.routers.auth_router import router as auth_router
 from presentation.routers.genero_router import router as genero_router
 from presentation.routers.pelicula_router import router as pelicula_router
-from presentation.routers.usuario_router import router as usuario_router
 from presentation.routers.resena_router import router as resena_router
+from presentation.routers.salud_router import router as salud_router
+from presentation.routers.usuario_router import router as usuario_router
+from presentation.security.sesion_http import origenes
 
 DESCRIPCION = """
 API REST para **reseñar películas** (estilo IMDb).
@@ -30,7 +31,6 @@ app = FastAPI(
     description=DESCRIPCION,
 )
 
-from presentation.security.sesion_http import origenes
 
 app.add_middleware(
     CORSMiddleware,

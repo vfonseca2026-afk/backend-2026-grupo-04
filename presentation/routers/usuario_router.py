@@ -2,8 +2,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
-
 from application.services.usuario_service import UsuarioService
 from presentation.dependencies import get_usuario_service
 from presentation.schemas.dtos.error_dto import RESP_404, RESP_409, RESP_422
@@ -13,6 +11,7 @@ from presentation.schemas.dtos.usuario_dto import (
     UsuarioResponseDTO,
     UsuarioUpdateDTO,
 )
+from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
 
 router = APIRouter(prefix="/usuarios", tags=["Usuarios"])
 
@@ -132,10 +131,7 @@ def listar_usuarios(
     ] = 10,
 ):
     usuarios, total = service.listar(pagina=pagina, limite=limite)
-    items = [
-        UsuarioResponseDTO.model_validate(usuario)
-        for usuario in usuarios
-    ]
+    items = [UsuarioResponseDTO.model_validate(usuario) for usuario in usuarios]
 
     return PaginaDTO[UsuarioResponseDTO].crear(
         items=items,
@@ -162,9 +158,7 @@ def listar_usuarios(
     },
 )
 def obtener_usuario(usuario_id: UsuarioId, service: ServiceDep):
-    return UsuarioResponseDTO.model_validate(
-        service.obtener(usuario_id)
-    )
+    return UsuarioResponseDTO.model_validate(service.obtener(usuario_id))
 
 
 @router.put(

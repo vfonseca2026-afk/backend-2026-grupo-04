@@ -2,8 +2,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
-
 from application.services.pelicula_service import PeliculaService
 from presentation.dependencies import get_pelicula_service
 from presentation.schemas.dtos.error_dto import RESP_404, RESP_422
@@ -14,6 +12,7 @@ from presentation.schemas.dtos.pelicula_dto import (
     PeliculaUpdateDTO,
 )
 from presentation.schemas.dtos.pelicula_query_dto import PeliculaQueryDTO
+from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
 
 router = APIRouter(prefix="/peliculas", tags=["Películas"])
 
@@ -163,10 +162,7 @@ def listar_peliculas(
 ):
     peliculas, total = service.listar(**query.model_dump())
 
-    items = [
-        PeliculaResponseDTO.model_validate(pelicula)
-        for pelicula in peliculas
-    ]
+    items = [PeliculaResponseDTO.model_validate(pelicula) for pelicula in peliculas]
 
     return PaginaDTO[PeliculaResponseDTO].crear(
         items=items,
@@ -191,9 +187,7 @@ def obtener_pelicula(
     pelicula_id: PeliculaId,
     service: ServiceDep,
 ):
-    return PeliculaResponseDTO.model_validate(
-        service.obtener(pelicula_id)
-    )
+    return PeliculaResponseDTO.model_validate(service.obtener(pelicula_id))
 
 
 @router.put(

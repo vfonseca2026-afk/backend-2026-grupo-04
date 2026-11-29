@@ -11,7 +11,9 @@ class RefreshModel(Base):
     __tablename__ = "refresh_tokens"
 
     huella: Mapped[str] = mapped_column(String(64), primary_key=True)
-    usuario_id: Mapped[int] = mapped_column(ForeignKey("cuentas.usuario_id", ondelete="CASCADE"), index=True)
+    usuario_id: Mapped[int] = mapped_column(
+        ForeignKey("cuentas.usuario_id", ondelete="CASCADE"), index=True
+    )
     familia: Mapped[UUID] = mapped_column(Uuid, index=True)
     vence: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     usado: Mapped[bool] = mapped_column(default=False)

@@ -36,9 +36,7 @@ class ResenaService:
             usuario_id,
             pelicula_id,
         ):
-            raise ConflictoError(
-                "El usuario ya tiene una reseña de esta película."
-            )
+            raise ConflictoError("El usuario ya tiene una reseña de esta película.")
 
         resena = Resena(
             usuario_id=usuario_id,
@@ -54,9 +52,7 @@ class ResenaService:
         resena = self.repository.obtener_por_id(resena_id)
 
         if resena is None:
-            raise RecursoNoEncontradoError(
-                "No existe una reseña con el ID solicitado."
-            )
+            raise RecursoNoEncontradoError("No existe una reseña con el ID solicitado.")
 
         return resena
 
@@ -138,9 +134,7 @@ class ResenaService:
         usuario = self.usuario_repository.obtener_por_id(usuario_id)
 
         if usuario is None:
-            raise RecursoNoEncontradoError(
-                "No existe un usuario con el ID solicitado."
-            )
+            raise RecursoNoEncontradoError("No existe un usuario con el ID solicitado.")
 
         pelicula = self._obtener_pelicula(pelicula_id)
 

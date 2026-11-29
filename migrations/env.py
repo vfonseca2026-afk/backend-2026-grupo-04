@@ -2,12 +2,10 @@ from logging.config import fileConfig
 
 from alembic import context
 
-from infrastructure.database import Base, engine
-
 # Importamos los modelos para que queden registrados en Base.metadata
 # y Alembic pueda compararlos con la base de datos (--autogenerate).
 from infrastructure import models  # noqa: F401
-
+from infrastructure.database import Base, engine
 
 config = context.config
 

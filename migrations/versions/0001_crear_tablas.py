@@ -103,9 +103,7 @@ def upgrade() -> None:
         sa.UniqueConstraint(
             "usuario_id", "pelicula_id", name="uq_resenas_usuario_pelicula"
         ),
-        sa.CheckConstraint(
-            "puntuacion BETWEEN 1 AND 10", name="ck_resenas_puntuacion"
-        ),
+        sa.CheckConstraint("puntuacion BETWEEN 1 AND 10", name="ck_resenas_puntuacion"),
     )
     op.create_index("ix_resenas_usuario_id", "resenas", ["usuario_id"])
     op.create_index("ix_resenas_pelicula_id", "resenas", ["pelicula_id"])

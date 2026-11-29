@@ -43,7 +43,11 @@ class RecuperacionService:
         if fila is None:
             raise NoAutenticado()
         cuenta, perfil = fila
-        if not perfil.activo or not cuenta.recuperacion_jti or cuenta.recuperacion_jti != claims["jti"]:
+        if (
+            not perfil.activo
+            or not cuenta.recuperacion_jti
+            or cuenta.recuperacion_jti != claims["jti"]
+        ):
             raise NoAutenticado()
         if verificar_password(password, cuenta.password_hash):
             raise ContratoAuthError("Elige una contraseña distinta de la actual.")

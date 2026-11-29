@@ -41,19 +41,13 @@ def cargar_datos_iniciales() -> None:
             seed_generos(GeneroService(genero_repository))
             print("Géneros iniciales cargados.")
         else:
-            print(
-                "Carga de géneros omitida: "
-                "la tabla ya contiene registros."
-            )
+            print("Carga de géneros omitida: la tabla ya contiene registros.")
 
         if usuario_repository.contar() == 0:
             seed_usuarios(UsuarioService(usuario_repository))
             print("Usuarios iniciales cargados.")
         else:
-            print(
-                "Carga de usuarios omitida: "
-                "la tabla ya contiene registros."
-            )
+            print("Carga de usuarios omitida: la tabla ya contiene registros.")
 
         pelicula_service = PeliculaService(
             repository=pelicula_repository,
@@ -67,10 +61,7 @@ def cargar_datos_iniciales() -> None:
             )
             print("Películas iniciales cargadas.")
         else:
-            print(
-                "Carga de películas omitida: "
-                "la tabla ya contiene registros."
-            )
+            print("Carga de películas omitida: la tabla ya contiene registros.")
 
         resena_service = ResenaService(
             repository=resena_repository,
@@ -86,10 +77,7 @@ def cargar_datos_iniciales() -> None:
             )
             print("Reseñas iniciales cargadas.")
         else:
-            print(
-                "Carga de reseñas omitida: "
-                "la tabla ya contiene registros."
-            )
+            print("Carga de reseñas omitida: la tabla ya contiene registros.")
 
 
 if __name__ == "__main__":

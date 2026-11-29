@@ -22,6 +22,4 @@ class GeneroModel(Base):
     )
 
     # Relación 1:N -> un género tiene muchas películas.
-    peliculas: Mapped[list["PeliculaModel"]] = relationship(
-        back_populates="genero"
-    )
+    peliculas: Mapped[list["PeliculaModel"]] = relationship(back_populates="genero")

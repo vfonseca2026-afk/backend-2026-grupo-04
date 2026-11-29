@@ -88,9 +88,14 @@ class AuthService:
     def _sesion(self, cuenta, familia, vence, ahora) -> SesionEmitida:
         token = secrets.token_urlsafe(48)
         self.repo.nuevo_refresh(
-            usuario_id=cuenta.usuario_id, familia=familia, huella=huella_token(token), vence=vence
+            usuario_id=cuenta.usuario_id,
+            familia=familia,
+            huella=huella_token(token),
+            vence=vence,
         )
-        return SesionEmitida(self._access(cuenta, ahora), token, int((vence - ahora).total_seconds()))
+        return SesionEmitida(
+            self._access(cuenta, ahora), token, int((vence - ahora).total_seconds())
+        )
 
     def actual(self, token: str) -> Identidad:
         claims = verificar_jwt(token, "access", "ver")
@@ -98,10 +103,16 @@ class AuthService:
         if fila is None:
             raise NoAutenticado()
         cuenta, perfil = fila
-        if not perfil.activo or type(claims["ver"]) is not int or claims["ver"] != cuenta.version:
+        if (
+            not perfil.activo
+            or type(claims["ver"]) is not int
+            or claims["ver"] != cuenta.version
+        ):
             raise NoAutenticado()
         return Identidad(cuenta.usuario_id, cuenta.rol)
 
     @staticmethod
     def _access(cuenta, ahora: datetime) -> str:
-        return emitir_jwt(cuenta.usuario_id, "access", ahora + ACCESS_TTL, ver=cuenta.version)
+        return emitir_jwt(
+            cuenta.usuario_id, "access", ahora + ACCESS_TTL, ver=cuenta.version
+        )

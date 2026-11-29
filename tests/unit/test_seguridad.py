@@ -31,13 +31,17 @@ def test_acepta_jwt_firmado(clave):
     assert verificar_jwt(token, "access", "ver")["sub"] == "42"
 
 
-@pytest.mark.parametrize("caso", ["firma", "propósito", "expiración", "sujeto", "claim"])
+@pytest.mark.parametrize(
+    "caso", ["firma", "propósito", "expiración", "sujeto", "claim"]
+)
 def test_rechaza_jwt_invalido(clave, caso):
     ahora = datetime.now(UTC)
     token = emitir_jwt(
         0 if caso == "sujeto" else 1,
         "reset" if caso == "propósito" else "access",
-        ahora - timedelta(seconds=1) if caso == "expiración" else ahora + timedelta(minutes=1),
+        ahora - timedelta(seconds=1)
+        if caso == "expiración"
+        else ahora + timedelta(minutes=1),
         **({} if caso == "claim" else {"ver": 2}),
     )
     if caso == "firma":

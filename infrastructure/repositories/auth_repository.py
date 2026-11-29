@@ -15,7 +15,9 @@ class AuthRepository:
         self.session.add(perfil)
         self.session.flush()
         cuenta = CuentaModel(
-            usuario_id=perfil.id, identificador=identificador, password_hash=password_hash
+            usuario_id=perfil.id,
+            identificador=identificador,
+            password_hash=password_hash,
         )
         self.session.add(cuenta)
         self.session.flush()
@@ -54,12 +56,16 @@ class AuthRepository:
 
     def revocar_familia(self, familia):
         self.session.execute(
-            update(RefreshModel).where(RefreshModel.familia == familia).values(revocado=True)
+            update(RefreshModel)
+            .where(RefreshModel.familia == familia)
+            .values(revocado=True)
         )
 
     def revocar_refresh_usuario(self, usuario_id):
         self.session.execute(
-            update(RefreshModel).where(RefreshModel.usuario_id == usuario_id).values(revocado=True)
+            update(RefreshModel)
+            .where(RefreshModel.usuario_id == usuario_id)
+            .values(revocado=True)
         )
 
     def guardar(self) -> None:

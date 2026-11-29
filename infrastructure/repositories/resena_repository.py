@@ -30,9 +30,7 @@ class ResenaRepository:
         return resena_mapper.a_dominio(modelo)
 
     def contar(self) -> int:
-        return self.session.scalar(
-            select(func.count()).select_from(ResenaModel)
-        )
+        return self.session.scalar(select(func.count()).select_from(ResenaModel))
 
     def existe_de_usuario_en_pelicula(
         self,
@@ -62,9 +60,7 @@ class ResenaRepository:
             filtros.append(ResenaModel.pelicula_id == pelicula_id)
 
         total = self.session.scalar(
-            select(func.count())
-            .select_from(ResenaModel)
-            .where(*filtros)
+            select(func.count()).select_from(ResenaModel).where(*filtros)
         )
 
         consulta = (
@@ -77,10 +73,7 @@ class ResenaRepository:
 
         modelos = self.session.scalars(consulta).all()
 
-        items = [
-            resena_mapper.a_dominio(modelo)
-            for modelo in modelos
-        ]
+        items = [resena_mapper.a_dominio(modelo) for modelo in modelos]
 
         return items, total
 

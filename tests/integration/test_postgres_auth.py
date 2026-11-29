@@ -26,7 +26,9 @@ def servicios(db, usuario_prueba):
     repo = AuthRepository(db)
     auth = AuthService(repo)
     datos = usuario_prueba
-    identidad = auth.registrar(datos["nombre_usuario"], datos["email"], datos["password"])
+    identidad = auth.registrar(
+        datos["nombre_usuario"], datos["email"], datos["password"]
+    )
     return auth, RecuperacionService(repo), identidad.usuario_id, datos
 
 
@@ -66,7 +68,8 @@ def test_refresh_persiste_hash_y_reutilizacion_revoca(db, servicios):
         auth.refresh(nuevo.refresh)
     filas = db.scalars(select(RefreshModel).where(RefreshModel.usuario_id == uid)).all()
     assert {fila.huella for fila in filas} == {
-        huella_token(original.refresh), huella_token(nuevo.refresh)
+        huella_token(original.refresh),
+        huella_token(nuevo.refresh),
     }
     assert all(fila.revocado for fila in filas)
 

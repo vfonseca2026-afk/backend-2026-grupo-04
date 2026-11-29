@@ -2,8 +2,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
-
 from application.services.genero_service import GeneroService
 from presentation.dependencies import get_genero_service
 from presentation.schemas.dtos.error_dto import (
@@ -16,6 +14,7 @@ from presentation.schemas.dtos.genero_dto import (
     GeneroResponseDTO,
     GeneroUpdateDTO,
 )
+from presentation.security.acceso import ERRORES_ACCESO, exigir_admin
 
 router = APIRouter(prefix="/generos", tags=["Géneros"])
 
@@ -101,19 +100,14 @@ def listar_generos(
     ] = False,
 ):
     generos = service.listar(solo_activos=solo_activos)
-    return [
-        GeneroResponseDTO.model_validate(genero)
-        for genero in generos
-    ]
+    return [GeneroResponseDTO.model_validate(genero) for genero in generos]
 
 
 @router.get(
     "/{genero_id}",
     response_model=GeneroResponseDTO,
     summary="Obtener un género por ID",
-    description=(
-        "Consulta un género existente mediante su identificador positivo."
-    ),
+    description=("Consulta un género existente mediante su identificador positivo."),
     responses={
         200: respuesta_genero("Género encontrado."),
         **RESP_404,
@@ -121,9 +115,7 @@ def listar_generos(
     },
 )
 def obtener_genero(genero_id: GeneroId, service: ServiceDep):
-    return GeneroResponseDTO.model_validate(
-        service.obtener(genero_id)
-    )
+    return GeneroResponseDTO.model_validate(service.obtener(genero_id))
 
 
 @router.put(
@@ -169,9 +161,7 @@ def actualizar_genero(
     responses={
         **ERRORES_ACCESO,
         204: {
-            "description": (
-                "Género eliminado correctamente. Sin cuerpo de respuesta."
-            )
+            "description": ("Género eliminado correctamente. Sin cuerpo de respuesta.")
         },
         **RESP_404,
         **RESP_409,

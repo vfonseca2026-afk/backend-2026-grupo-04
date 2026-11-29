@@ -2,8 +2,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from presentation.security.acceso import ERRORES_ACCESO, IdentidadDep
-
 from application.services.resena_service import ResenaService
 from presentation.dependencies import get_resena_service
 from presentation.schemas.dtos.error_dto import (
@@ -18,6 +16,7 @@ from presentation.schemas.dtos.resena_dto import (
     ResenaResponseDTO,
     ResenaUpdateDTO,
 )
+from presentation.security.acceso import ERRORES_ACCESO, IdentidadDep
 
 router = APIRouter(tags=["Reseñas"])
 
@@ -88,10 +87,7 @@ def construir_pagina(
     pagina: int,
     limite: int,
 ) -> PaginaDTO[ResenaResponseDTO]:
-    items = [
-        ResenaResponseDTO.model_validate(resena)
-        for resena in resenas
-    ]
+    items = [ResenaResponseDTO.model_validate(resena) for resena in resenas]
 
     return PaginaDTO[ResenaResponseDTO].crear(
         items=items,
@@ -175,9 +171,7 @@ def listar_resenas(
     },
 )
 def obtener_resena(resena_id: ResenaId, service: ServiceDep):
-    return ResenaResponseDTO.model_validate(
-        service.obtener(resena_id)
-    )
+    return ResenaResponseDTO.model_validate(service.obtener(resena_id))
 
 
 @router.put(
