@@ -37,3 +37,9 @@ a { color: #f4c746; }
 .nota { font-weight: 750; color: #f4c746; }
 @media(max-width: 600px) { .rejilla { grid-template-columns: repeat(2,minmax(0,1fr)); } .detalle { grid-template-columns: 1fr; } #arte { max-width: 140px; } }
 @media(prefers-reduced-motion: reduce) { .poster img { transition: none; } }
+#editor { max-width: 64ch; padding: 1rem 1.25rem; background: #1b1c20; border-radius: .5rem; }
+#editor form, #editor label { display: grid; gap: .4rem; }
+#editor form { gap: .9rem; }
+#editor textarea { resize: vertical; }
+#escribir, #editor [type="submit"] { color: #191810; background: #f4c746; font-weight: 700; }
+#estado-resena:empty { display: none; }

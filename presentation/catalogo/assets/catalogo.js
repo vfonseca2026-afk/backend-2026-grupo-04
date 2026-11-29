@@ -1,5 +1,7 @@
 import { api, salir } from "./sesion.js";
 
+import { prepararEditor } from "./resenas.js";
+
 const $ = selector => document.querySelector(selector);
 const aviso = $("#aviso");
 let identidad;
@@ -81,10 +83,15 @@ function tarjetaResena(resena) {
 async function ficha(params, turno) {
   const id = encodeURIComponent(params.get("pelicula"));
   const pagina = encodeURIComponent(params.get("r") || 1);
-  const [pelicula, resenas] = await Promise.all([
+  const [pelicula, resenas, propias] = await Promise.all([
     api("/peliculas/" + id), api("/peliculas/" + id + "/resenas?limite=10&pagina=" + pagina),
+    api("/resenas?limite=1&pelicula_id=" + id + "&usuario_id=" + identidad.usuario_id),
   ]);
   if (turno !== version) return;
+  if (resenas.pagina > Math.max(1, resenas.total_paginas)) {
+    location.replace(enlace("", { r: resenas.total_paginas || null }).href);
+    return;
+  }
   $("#volver").href = enlace("", { pelicula: null, r: null }).href;
   $("#titulo").textContent = pelicula.titulo;
   $("#arte").replaceChildren(poster(pelicula));
@@ -94,6 +101,7 @@ async function ficha(params, turno) {
   $("#resenas").replaceChildren(...resenas.items.map(tarjetaResena));
   if (!resenas.total) $("#resenas").append(nodo("p", "Todavía no hay reseñas de esta película."));
   paginar($("#paginas-resenas"), resenas, "r");
+  prepararEditor(pelicula, identidad.usuario_id, propias.items[0], pintar);
   $("#ficha").hidden = false;
 }
 
