@@ -1,7 +1,8 @@
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from infrastructure.models.cuenta_model import CuentaModel
+from infrastructure.models.refresh_model import RefreshModel
 from infrastructure.models.usuario_model import UsuarioModel
 
 
@@ -34,6 +35,26 @@ class AuthRepository:
     def _cuenta():
         return select(CuentaModel, UsuarioModel).join(
             UsuarioModel, CuentaModel.usuario_id == UsuarioModel.id
+        )
+
+    def nuevo_refresh(self, **datos):
+        self.session.add(RefreshModel(**datos))
+
+    def buscar_refresh(self, huella):
+        usuario_id = self.session.scalar(
+            select(RefreshModel.usuario_id).where(RefreshModel.huella == huella)
+        )
+        if usuario_id is None:
+            return None
+        fila = self.por_id(usuario_id, bloquear=True)
+        if fila is None:
+            return None
+        token = self.session.get(RefreshModel, huella)
+        return (*fila, token) if token is not None else None
+
+    def revocar_familia(self, familia):
+        self.session.execute(
+            update(RefreshModel).where(RefreshModel.familia == familia).values(revocado=True)
         )
 
     def guardar(self) -> None:

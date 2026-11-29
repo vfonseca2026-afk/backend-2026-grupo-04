@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from presentation.error_handlers import registrar_manejadores_de_errores
 from presentation.routers.auth_router import router as auth_router
@@ -28,6 +29,15 @@ app = FastAPI(
     description=DESCRIPCION,
 )
 
+from presentation.security.sesion_http import origenes
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origenes(),
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
+)
 registrar_manejadores_de_errores(app)
 
 app.include_router(auth_router)

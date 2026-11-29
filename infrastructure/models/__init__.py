@@ -4,6 +4,7 @@ from infrastructure.models import (  # noqa: F401
     cuenta_model,
     genero_model,
     pelicula_model,
+    refresh_model,
     resena_model,
     usuario_model,
 )

@@ -1,6 +1,7 @@
 import os
 import secrets
 from datetime import datetime, timedelta
+from hashlib import sha256
 
 import jwt
 from argon2 import PasswordHasher
@@ -13,6 +14,10 @@ ALGORITMO = "HS256"
 _EMISOR = "backend-2026-grupo-04"
 _hash = PasswordHasher()
 _senuelo = _hash.hash(secrets.token_urlsafe(32))
+
+
+def huella_token(token: str) -> str:
+    return sha256(token.encode()).hexdigest()
 
 
 def hash_password(password: str) -> str:

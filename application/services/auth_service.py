@@ -1,4 +1,7 @@
+import secrets
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from uuid import uuid4
 
 from domain.auth import Identidad, NoAutenticado
 from infrastructure.repositories.auth_repository import AuthRepository
@@ -6,12 +9,21 @@ from infrastructure.security.credenciales import (
     ACCESS_TTL,
     emitir_jwt,
     hash_password,
+    huella_token,
     verificar_jwt,
     verificar_password,
 )
 
 BLOQUEO = timedelta(minutes=15)
 MAX_FALLOS = 5
+REFRESH_TTL = timedelta(days=7)
+
+
+@dataclass(frozen=True)
+class SesionEmitida:
+    access: str
+    refresh: str
+    max_age: int
 
 
 class AuthService:
@@ -24,7 +36,7 @@ class AuthService:
         self.repo.guardar()
         return identidad
 
-    def login(self, email: str, password: str) -> str:
+    def login(self, email: str, password: str) -> SesionEmitida:
         ahora = datetime.now(UTC)
         fila = self.repo.por_identificador(email.lower())
         if fila is None:
@@ -45,9 +57,40 @@ class AuthService:
             raise NoAutenticado()
 
         cuenta.fallos = 0
-        access = self._access(cuenta, ahora)
+        sesion = self._sesion(cuenta, uuid4(), ahora + REFRESH_TTL, ahora)
         self.repo.guardar()
-        return access
+        return sesion
+
+    def refresh(self, token: str) -> SesionEmitida:
+        ahora = datetime.now(UTC)
+        fila = self.repo.buscar_refresh(huella_token(token))
+        if fila is None:
+            raise NoAutenticado()
+        cuenta, perfil, anterior = fila
+        if anterior.usado:
+            self.repo.revocar_familia(anterior.familia)
+            self.repo.guardar()
+            raise NoAutenticado()
+        if anterior.revocado or anterior.vence <= ahora or not perfil.activo:
+            raise NoAutenticado()
+
+        anterior.usado = True
+        sesion = self._sesion(cuenta, anterior.familia, anterior.vence, ahora)
+        self.repo.guardar()
+        return sesion
+
+    def logout(self, token: str) -> None:
+        fila = self.repo.buscar_refresh(huella_token(token))
+        if fila is not None:
+            self.repo.revocar_familia(fila[2].familia)
+            self.repo.guardar()
+
+    def _sesion(self, cuenta, familia, vence, ahora) -> SesionEmitida:
+        token = secrets.token_urlsafe(48)
+        self.repo.nuevo_refresh(
+            usuario_id=cuenta.usuario_id, familia=familia, huella=huella_token(token), vence=vence
+        )
+        return SesionEmitida(self._access(cuenta, ahora), token, int((vence - ahora).total_seconds()))
 
     def actual(self, token: str) -> Identidad:
         claims = verificar_jwt(token, "access", "ver")
